@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}خانه — وبلاگ جنگو{% endblock %}
+
+{% block content %}
+<style>
+
+  /* ══════════════════════════════════════
+     HERO
+  ══════════════════════════════════════ */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    min-height: 420px;
+    margin-bottom: 5rem;
+    padding: 3.5rem 0 3rem;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: -40px -28px;
+    background: radial-gradient(ellipse 70% 60% at 80% 50%, #c9a84c0d 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 10% 80%, #a63d2f08 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-text { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 28px; height: 1.5px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: var(--ff-display);
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.12;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+    letter-spacing: -.02em;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--mist);
+    line-height: 1.75;
+    max-width: 440px;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+  .btn-hero-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--ink); color: var(--paper);
+    padding: 0.72rem 1.6rem; border-radius: 50px;
+    font-weight: 700; font-size: 0.9rem;
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    box-shadow: 0 4px 20px rgba(255,255,255,.08);
+  }
+  .btn-hero-primary:hover {
+    background: var(--gold); color: var(--paper);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(201,168,76,.25);
+  }
+
+  .btn-hero-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--mist);
+    padding: 0.72rem 1.6rem; border-radius: 50px;
+    font-weight: 600; font-size: 0.9rem;
+    border: 1.5px solid rgba(255,255,255,.12);
+    transition: all var(--transition);
+  }
+  .btn-hero-outline:hover {
+    border-color: var(--gold); color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .hero-visual {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 0.9rem;
+  }
+
+  .hv-card {
+    background: #131720;
+    border: 1px solid #1e2330;
+    border-radius: 14px;
+    padding: 1.1rem 1.4rem;
+    display: flex; align-items: center; gap: 1rem;
+    animation: floatCard 6s ease-in-out infinite;
+  }
+  .hv-card:nth-child(2) { animation-delay: -2s; margin-right: 1.5rem; }
+  .hv-card:nth-child(3) { animation-delay: -4s; margin-right: 3rem; }
+
+  @keyframes floatCard {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .hv-card-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .hv-ic-gold { background: #c9a84c20; }
+  .hv-ic-rust { background: #a63d2f20; }
+  .hv-ic-sage { background: #4a674120; }
+
+  .hv-card-title { font-size: 0.88rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.2rem; }
+  .hv-card-meta  { font-size: 0.75rem; color: #64748b; }
+
+  /* ══════════════════════════════════════
+     SECTION HEADER
+  ══════════════════════════════════════ */
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 1.8rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #1e2330;
+  }
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+  .section-title {
+    font-family: var(--ff-display);
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--ink); letter-spacing: -.02em;
+  }
+  .section-link {
+    font-size: 0.82rem; color: var(--mist);
+    border-bottom: 1px solid transparent;
+    transition: color var(--transition), border-color var(--transition);
+    padding-bottom: 2px;
+  }
+  .section-link:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* ══════════════════════════════════════
+     FEATURED POST
+  ══════════════════════════════════════ */
+  .featured-section { margin-bottom: 4.5rem; }
+
+  .featured-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #131720;
+    border: 1px solid #1e2330;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+  .featured-card:hover { border-color: #c9a84c40; transform: translateY(-3px); }
+
+  .featured-img {
+    position: relative;
+    min-height: 320px;
+    background: linear-gradient(135deg, #1a1d26, #0d0f14);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .featured-img img {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: .7; transition: opacity .4s, transform .4s;
+  }
+  .featured-card:hover .featured-img img { opacity: .85; transform: scale(1.03); }
+  .featured-img-placeholder { font-size: 4rem; opacity: .15; }
+
+  .featured-badge {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: var(--gold); color: var(--paper);
+    font-size: 0.7rem; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; padding: 0.3rem 0.8rem; border-radius: 50px;
+  }
+
+  .featured-body {
+    padding: 2.2rem 2rem;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+
+  .post-category-tag {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem;
+  }
+
+  .featured-title {
+    font-family: var(--ff-display);
+    font-size: 1.6rem; font-weight: 800;
+    color: #ffff; line-height: 1.25;
+    margin-bottom: 0.9rem; letter-spacing: -.02em;
+  }
+
+  .featured-excerpt {
+    font-size: 0.88rem; color: var(--mist);
+    line-height: 1.7; margin-bottom: 1.4rem;
+    display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .post-meta {
+    display: flex; align-items: center; gap: 1rem;
+    flex-wrap: wrap; margin-bottom: 1.4rem;
+  }
+  .meta-chip { font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.3rem; }
+
+  .btn-read {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--ink); color: var(--paper);
+    padding: 0.6rem 1.4rem; border-radius: 50px;
+    font-size: 0.84rem; font-weight: 700; align-self: flex-start;
+    transition: background var(--transition), transform var(--transition);
+  }
+  .btn-read:hover { background: var(--gold); transform: translateY(-1px); }
+
+  /* ══════════════════════════════════════
+     POST GRID
+  ══════════════════════════════════════ */
+  .posts-section { margin-bottom: 4.5rem; }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.3rem;
+  }
+
+  .post-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: border-color .25s, transform .25s;
+    position: relative;
+  }
+  .post-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    transform: scaleX(0); transform-origin: right;
+    transition: transform .3s;
+  }
+  .post-card:hover { border-color: #c9a84c30; transform: translateY(-4px); }
+  .post-card:hover::before { transform: scaleX(1); }
+
+  .post-card-thumb {
+    height: 170px;
+    background: linear-gradient(135deg, #1a1d26, #0d1018);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; opacity: .4; overflow: hidden; flex-shrink: 0;
+  }
+  .post-card-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: .7; transition: transform .4s, opacity .4s;
+  }
+  .post-card:hover .post-card-thumb img { transform: scale(1.05); opacity: .85; }
+
+  .post-card-body {
+    padding: 1.2rem 1.3rem;
+    flex: 1; display: flex; flex-direction: column;
+  }
+
+  .post-card-cat {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;
+  }
+
+  .post-card-title {
+    font-family: var(--ff-display);
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--ink); line-height: 1.35; margin-bottom: 0.6rem;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    transition: color var(--transition);
+  }
+  .post-card:hover .post-card-title { color: var(--gold-lt); }
+
+  .post-card-excerpt {
+    font-size: 0.82rem; color: var(--mist); line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    flex: 1; margin-bottom: 1rem;
+  }
+
+  .post-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 0.8rem; border-top: 1px solid #1e2330;
+  }
+  .post-card-date { font-size: 0.72rem; color: #475569; }
+  .post-card-link { font-size: 0.75rem; font-weight: 600; color: var(--gold); transition: opacity .2s; }
+  .post-card-link:hover { opacity: .7; }
+
+  /* ══════════════════════════════════════
+     CATEGORIES + TAGS
+  ══════════════════════════════════════ */
+  .bottom-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-bottom: 4rem;
+  }
+  @media (max-width: 680px) { .bottom-row { grid-template-columns: 1fr; } }
+
+  .side-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 16px; padding: 1.4rem 1.6rem;
+  }
+  .side-card-title {
+    font-size: 0.82rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #94a3b8;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .cat-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .cat-list li a {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.55rem 0.8rem; border-radius: 9px;
+    font-size: 0.86rem; color: #cbd5e1; transition: background .2s, color .2s;
+  }
+  .cat-list li a:hover { background: #1e2330; color: var(--gold-lt); }
+  .cat-count {
+    font-size: 0.72rem; background: #1e2330;
+    padding: 0.15rem 0.5rem; border-radius: 20px; color: #64748b;
+  }
+
+  .tags-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tag-pill {
+    display: inline-block;
+    background: #1e2330; color: #94a3b8;
+    padding: 0.35rem 0.85rem; border-radius: 50px;
+    font-size: 0.78rem; font-weight: 500;
+    border: 1px solid #2d3748; transition: all .2s;
+  }
+  .tag-pill:hover {
+    background: #c9a84c20; color: var(--gold);
+    border-color: #c9a84c40; transform: translateY(-1px);
+  }
+
+  .no-posts {
+    text-align: center; padding: 4rem 2rem;
+    background: #131720; border: 1px solid #1e2330; border-radius: 16px;
+    color: #475569; font-size: 0.9rem;
+  }
+  .no-posts-icon { font-size: 2.5rem; margin-bottom: 0.8rem; opacity: .5; }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; min-height: unset; }
+    .hero-visual { display: none; }
+    .featured-card { grid-template-columns: 1fr; }
+    .featured-img { min-height: 200px; }
+  }
+</style>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">وبلاگ جنگو</div>
+    <h1 class="hero-title">
+      ایده‌ها را<br>
+      با <em>نوشتن</em><br>
+      زنده کنید
+    </h1>
+    <p class="hero-desc">
+      مقالات، تحلیل‌ها و دیدگاه‌های تازه درباره دنیای فناوری، برنامه‌نویسی و خلاقیت.
+    </p>
+    <div class="hero-actions">
+      <a href="{% url 'blog:post_list' %}" class="btn-hero-primary">مشاهده همه پست‌ها ←</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="btn-hero-outline">ثبت‌نام رایگان</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hv-card">
+      <div class="hv-card-icon hv-ic-gold">📝</div>
+      <div>
+        <div class="hv-card-title">آخرین مقالات</div>
+        <div class="hv-card-meta">هر روز محتوای تازه</div>
+      </div>
+    </div>
+    <div class="hv-card">
+      <div class="hv-card-icon hv-ic-rust">💬</div>
+      <div>
+        <div class="hv-card-title">گفتگو و نظرات</div>
+        <div class="hv-card-meta">مشارکت در بحث‌ها</div>
+      </div>
+    </div>
+    <div class="hv-card">
+      <div class="hv-card-icon hv-ic-sage">🏷️</div>
+      <div>
+        <div class="hv-card-title">دسته‌بندی‌های متنوع</div>
+        <div class="hv-card-meta">پیدا کردن موضوع موردعلاقه</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FEATURED POST ══ -->
+{% if featured_post %}
+<section class="featured-section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">ویژه</div>
+      <div class="section-title">پست برگزیده</div>
+    </div>
+  </div>
+  <a href="{% url 'blog:post_detail' slug=featured_post.slug %}" style="display:block;text-decoration:none;">
+    <div class="featured-card">
+      <div class="featured-img">
+        {% if featured_post.featured_image %}
+          <img src="{{ featured_post.featured_image.url }}" alt="{{ featured_post.title }}">
+        {% else %}
+          <div class="featured-img-placeholder">📰</div>
+        {% endif %}
+        <span class="featured-badge">ویژه</span>
+      </div>
+      <div class="featured-body">
+        {% if featured_post.category %}
+          <span class="post-category-tag">{{ featured_post.category.name }}</span>
+        {% endif %}
+        <h2 class="featured-title">{{ featured_post.title }}</h2>
+        {% if featured_post.excerpt %}
+          <p class="featured-excerpt">{{ featured_post.excerpt }}</p>
+        {% endif %}
+        <div class="post-meta">
+          <span class="meta-chip">✍️ {{ featured_post.author.username }}</span>
+          <span class="meta-chip">📅 {{ featured_post.published_at|date:"Y/m/d" }}</span>
+          {% if featured_post.reading_time %}
+            <span class="meta-chip">⏱ {{ featured_post.reading_time }} دقیقه</span>
+          {% endif %}
+        </div>
+        <span class="btn-read">خواندن مقاله ←</span>
+      </div>
+    </div>
+  </a>
+</section>
+{% endif %}
+
+
+<!-- ══ LATEST POSTS ══ -->
+<!-- <section class="posts-section"> -->
+  <!-- <div class="section-header"> -->
+    <!-- <div> -->
+      <!-- <div class="section-label">جدیدترین‌ها</div> -->
+      <!-- <div class="section-title">آخرین پست‌ها</div>
+    </div>
+    <a href="{% url 'blog:post_list' %}" class="section-link">مشاهده همه ←</a>
+  </div> -->
+<!-- 
+  {% if latest_posts %}
+  <div class="posts-grid">
+    {% for post in latest_posts %}
+    <article class="post-card">
+      <div class="post-card-thumb">
+        {% if post.featured_image %}
+          <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+        {% else %}
+          📄
+        {% endif %}
+      </div>
+      <div class="post-card-body">
+        {% if post.category %}
+          <div class="post-card-cat">{{ post.category.name }}</div>
+        {% endif %}
+        <h3 class="post-card-title">{{ post.title }}</h3>
+        {% if post.excerpt %}
+          <p class="post-card-excerpt">{{ post.excerpt }}</p>
+        {% endif %}
+        <div class="post-card-footer">
+          <span class="post-card-date">{{ post.published_at|date:"Y/m/d" }}</span>
+          <a href="{% url 'blog:post_detail' slug=post.slug %}" class="post-card-link">بخوانید ←</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-posts">
+    <div class="no-posts-icon">📭</div>
+    <p>هنوز پستی منتشر نشده است.</p>
+  </div>
+  {% endif %}
+</section> -->
+
+
+<!-- ══ CATEGORIES + TAGS ══ -->
+<div class="bottom-row">
+
+  {% if popular_categories %}
+  <div class="side-card">
+    <div class="side-card-title">📂 دسته‌بندی‌ها</div>
+    <ul class="cat-list">
+      {% for cat in popular_categories %}
+      <li>
+        <a href="{% url 'blog:category_posts' slug=cat.slug %}">
+          {{ cat.name }}
+          <span class="cat-count">{{ cat.post_set.count }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if popular_tags %}
+  <div class="side-card">
+    <div class="side-card-title">🏷️ برچسب‌های محبوب</div>
+    <div class="tags-cloud">
+      {% for tag in popular_tags %}
+      <a href="{% url 'blog:tag_posts' slug=tag.slug %}" class="tag-pill"># {{ tag.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

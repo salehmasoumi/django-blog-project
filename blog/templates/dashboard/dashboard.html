@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد مدیریت{% endblock %}
+
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .db-root {
+    font-family: 'Vazirmatn', sans-serif;
+    direction: rtl;
+    background: #0d0f14;
+    min-height: 100vh;
+    padding: 2rem;
+    color: #e2e8f0;
+  }
+
+  /* ───── Header ───── */
+  .db-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #1e2330;
+  }
+  .db-header-left { display: flex; align-items: center; gap: 1rem; }
+  .db-logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: 0 0 24px #6366f140;
+  }
+  .db-title { font-size: 1.4rem; font-weight: 700; color: #f1f5f9; letter-spacing: -0.02em; }
+  .db-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+  .db-new-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; text-decoration: none;
+    padding: 0.6rem 1.4rem; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 600;
+    transition: opacity .2s, transform .2s;
+    box-shadow: 0 4px 16px #6366f140;
+  }
+  .db-new-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+  /* ───── Stats Grid ───── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: #131720;
+    border: 1px solid #1e2330;
+    border-radius: 16px;
+    padding: 1.4rem 1.6rem;
+    transition: border-color .2s, transform .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .stat-card:hover { border-color: #6366f140; transform: translateY(-2px); }
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+  .stat-card-title { font-size: 0.82rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+  .stat-icon-wrap {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .icon-purple { background: #6366f120; }
+  .icon-blue   { background: #06b6d420; }
+  .icon-amber  { background: #f59e0b20; }
+
+  .stat-main-number { font-size: 2.2rem; font-weight: 800; color: #f1f5f9; line-height: 1; margin-bottom: 1rem; }
+
+  .stat-rows { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.2rem; }
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.84rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    background: #0d0f1480;
+  }
+  .stat-row span { color: #94a3b8; }
+  .stat-row strong { font-weight: 700; }
+  .c-green  { color: #34d399; }
+  .c-gray   { color: #64748b; }
+  .c-orange { color: #fb923c; }
+  .c-blue   { color: #38bdf8; }
+
+  .stat-link {
+    display: block; text-align: center;
+    background: #1e2330; color: #94a3b8;
+    text-decoration: none; padding: 0.5rem;
+    border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+    transition: background .2s, color .2s;
+  }
+  .stat-link:hover { background: #6366f120; color: #a5b4fc; }
+
+  /* ───── Tables Grid ───── */
+  .tables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 720px) { .tables-grid { grid-template-columns: 1fr; } }
+
+  .table-card {
+    background: #131720;
+    border: 1px solid #1e2330;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .table-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid #1e2330;
+  }
+  .table-card-head h2 { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+  .badge {
+    font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem;
+    border-radius: 20px; background: #6366f120; color: #a5b4fc;
+  }
+
+  .table-list { list-style: none; }
+  .table-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.4rem;
+    border-bottom: 1px solid #1e233060;
+    transition: background .15s;
+  }
+  .table-list li:last-child { border-bottom: none; }
+  .table-list li:hover { background: #1e233060; }
+
+  .tl-title { font-size: 0.88rem; color: #cbd5e1; text-decoration: none; font-weight: 500; }
+  .tl-title:hover { color: #a5b4fc; }
+  .tl-date { font-size: 0.75rem; color: #475569; background: #1e2330; padding: 0.2rem 0.55rem; border-radius: 6px; }
+  .tl-empty { color: #475569; font-size: 0.85rem; padding: 1.5rem 1.4rem; }
+
+  /* ───── Quick Links ───── */
+  .quick-section {
+    background: #131720;
+    border: 1px solid #1e2330;
+    border-radius: 16px;
+    padding: 1.4rem 1.6rem;
+  }
+  .quick-section h2 { font-size: 0.9rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1rem; }
+  .quick-links-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .ql-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    text-decoration: none; padding: 0.55rem 1.1rem;
+    border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+    transition: all .2s;
+  }
+  .ql-btn-outline {
+    background: #1e2330; color: #94a3b8; border: 1px solid #2d3748;
+  }
+  .ql-btn-outline:hover { background: #6366f120; color: #a5b4fc; border-color: #6366f140; }
+  .ql-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; border: 1px solid transparent;
+    box-shadow: 0 2px 12px #6366f140;
+  }
+  .ql-btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+</style>
+
+<div class="db-root">
+
+  <!-- Header -->
+  <div class="db-header">
+    <div class="db-header-left">
+      <div class="db-logo">⚙️</div>
+      <div>
+        <div class="db-title">داشبورد مدیریت</div>
+        <div class="db-subtitle">پنل کنترل سایت</div>
+      </div>
+    </div>
+    <a href="{% url 'blog:post_create' %}" class="db-new-btn">＋ پست جدید</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-card-head">
+        <span class="stat-card-title">پست‌ها</span>
+        <div class="stat-icon-wrap icon-purple">📝</div>
+      </div>
+      <div class="stat-main-number">{{ stats.total_posts }}</div>
+      <div class="stat-rows">
+        <div class="stat-row"><span>منتشر شده</span><strong class="c-green">{{ stats.published_posts }}</strong></div>
+        <div class="stat-row"><span>پیش‌نویس</span><strong class="c-gray">{{ stats.draft_posts }}</strong></div>
+        <div class="stat-row"><span>در انتظار تأیید</span><strong class="c-orange">{{ stats.pending_posts }}</strong></div>
+      </div>
+      <a href="{% url 'blog:pending_posts' %}" class="stat-link">مشاهده پست‌های در انتظار ←</a>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-head">
+        <span class="stat-card-title">کاربران</span>
+        <div class="stat-icon-wrap icon-blue">👤</div>
+      </div>
+      <div class="stat-main-number">{{ stats.total_users }}</div>
+      <div class="stat-rows">
+        <div class="stat-row"><span>کل کاربران ثبت‌ نام شده</span><strong class="c-blue">{{ stats.total_users }}</strong></div>
+      </div>
+      <a href="{% url 'accounts:user_list' %}" class="stat-link">مدیریت کاربران ←</a>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-head">
+        <span class="stat-card-title">تیکت‌ها</span>
+        <div class="stat-icon-wrap icon-amber">🎫</div>
+      </div>
+      <div class="stat-main-number">{{ stats.total_tickets }}</div>
+      <div class="stat-rows">
+        <div class="stat-row"><span>باز</span><strong class="c-orange">{{ stats.open_tickets }}</strong></div>
+        <div class="stat-row"><span>بسته شده</span><strong class="c-green">{{ stats.closed_tickets }}</strong></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Latest Posts & Tickets -->
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-head">
+        <h2>📰 آخرین پست‌ها</h2>
+        <span class="badge">۵ مورد اخیر</span>
+      </div>
+      <ul class="table-list">
+        {% for post in latest_posts %}
+        <li>
+          <a href="{% url 'blog:post_detail' slug=post.slug %}" class="tl-title">{{ post.title }}</a>
+          <span class="tl-date">{{ post.created_at|date:"Y/m/d" }}</span>
+        </li>
+        {% empty %}
+        <li class="tl-empty">پستی وجود ندارد.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-head">
+        <h2>🎫 آخرین تیکت‌ها</h2>
+        <span class="badge">۵ مورد اخیر</span>
+      </div>
+      <ul class="table-list">
+        {% for ticket in latest_tickets %}
+        <li>
+          <a href="{% url 'ticket:ticket_detail' pk=ticket.pk %}" class="tl-title">{{ ticket.subject }}</a>
+          <span class="tl-date">{{ ticket.created_at|date:"Y/m/d" }}</span>
+        </li>
+        {% empty %}
+        <li class="tl-empty">تیکتی وجود ندارد.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Quick Links -->
+  <div class="quick-section">
+    <h2>🔗 دسترسی سریع</h2>
+    <div class="quick-links-row">
+      <a href="/admin/" class="ql-btn ql-btn-outline">🔧 Django Admin</a>
+      <a href="{% url 'blog:pending_posts' %}" class="ql-btn ql-btn-outline">⏳ پست‌های در انتظار تأیید</a>
+      <a href="{% url 'blog:post_create' %}" class="ql-btn ql-btn-primary">＋ ایجاد پست جدید</a>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}تیکت — {{ ticket.subject }}{% endblock %}
+
+{% block content %}
+<style>
+  .tkd-root {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+
+  .tkd-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid #1e2330;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .tkd-header-left { display: flex; align-items: center; gap: 1rem; }
+  .tkd-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; box-shadow: 0 0 24px #c9a84c25; flex-shrink: 0;
+  }
+  .tkd-title { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 800; color: var(--ink); }
+  .tkd-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+  .btn-new-ticket {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: #1e2330; color: #94a3b8;
+    padding: 0.55rem 1.1rem; border-radius: 10px;
+    font-size: 0.82rem; font-weight: 600;
+    border: 1px solid #2d3748; text-decoration: none;
+    transition: all .2s;
+  }
+  .btn-new-ticket:hover { background: #c9a84c20; color: var(--gold); border-color: #c9a84c40; }
+
+  .ticket-info-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; overflow: hidden;
+    margin-bottom: 1.5rem; position: relative;
+  }
+  .ticket-info-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+  }
+  .ticket-info-head {
+    padding: 1.5rem 1.8rem; border-bottom: 1px solid #1e2330;
+  }
+  .ticket-subject {
+    font-family: var(--ff-display); font-size: 1.3rem; font-weight: 800;
+    color: var(--ink); margin-bottom: 1rem;
+  }
+  .ticket-badges { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.25rem 0.75rem; border-radius: 50px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: .05em;
+  }
+  .badge-open    { background: #34d39915; color: #34d399; border: 1px solid #34d39930; }
+  .badge-closed  { background: #64748b15; color: #94a3b8; border: 1px solid #64748b30; }
+  .badge-pending { background: #f59e0b15; color: #fbbf24; border: 1px solid #f59e0b30; }
+  .badge-high    { background: #f4375015; color: #f87171; border: 1px solid #f4375030; }
+  .badge-medium  { background: #f59e0b15; color: #fbbf24; border: 1px solid #f59e0b30; }
+  .badge-low     { background: #34d39915; color: #34d399; border: 1px solid #34d39930; }
+
+  .ticket-meta-row { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .meta-item { font-size: 0.78rem; color: #64748b; display: flex; align-items: center; gap: 0.3rem; }
+
+  .ticket-message-body {
+    padding: 1.5rem 1.8rem;
+    font-size: 0.92rem; color: #cbd5e1; line-height: 1.8;
+  }
+
+  .replies-section { margin-bottom: 1.5rem; }
+  .replies-header {
+    font-size: 0.8rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #94a3b8;
+    margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .reply-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .reply-item {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 14px; padding: 1.1rem 1.4rem;
+    transition: border-color .2s;
+  }
+  .reply-item:hover { border-color: #2d3748; }
+
+  .reply-item-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.7rem; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .reply-author {
+    font-size: 0.85rem; font-weight: 700; color: #e2e8f0;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .reply-author-avatar {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #c9a84c40, #a63d2f40);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; color: var(--gold);
+  }
+  .reply-date { font-size: 0.72rem; color: #475569; }
+  .reply-to-tag {
+    font-size: 0.7rem; color: #64748b;
+    background: #1e2330; padding: 0.15rem 0.5rem; border-radius: 20px;
+  }
+  .reply-body { font-size: 0.88rem; color: #94a3b8; line-height: 1.7; }
+
+  .replies-empty {
+    text-align: center; padding: 2.5rem;
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 14px; color: #475569; font-size: 0.86rem;
+  }
+
+  .reply-form-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; padding: 1.6rem 1.8rem;
+  }
+  .reply-form-title {
+    font-size: 0.8rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #94a3b8;
+    margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .reply-form-card p { margin-bottom: 1.1rem; }
+  .reply-form-card label {
+    display: block; font-size: 0.78rem; font-weight: 600;
+    color: #64748b; margin-bottom: 0.4rem;
+  }
+  .reply-form-card input[type="text"],
+  .reply-form-card select,
+  .reply-form-card textarea {
+    width: 100%; background: #0d0f14; border: 1px solid #1e2330;
+    border-radius: 10px; padding: 0.65rem 0.95rem;
+    font-family: var(--ff-body); font-size: 0.88rem;
+    color: #e2e8f0; direction: rtl; outline: none;
+    transition: border-color .2s, box-shadow .2s; appearance: none;
+  }
+  .reply-form-card input:focus,
+  .reply-form-card select:focus,
+  .reply-form-card textarea:focus {
+    border-color: #c9a84c60; box-shadow: 0 0 0 3px #c9a84c15;
+  }
+  .reply-form-card textarea { min-height: 100px; resize: vertical; line-height: 1.7; }
+  .reply-form-card ul.errorlist { list-style: none; margin-top: 0.35rem; }
+  .reply-form-card ul.errorlist li {
+    font-size: 0.76rem; color: #f87171;
+    background: #f4375015; padding: 0.25rem 0.6rem; border-radius: 6px;
+  }
+  .btn-reply {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    color: #fff; padding: 0.65rem 1.8rem;
+    border: none; border-radius: 50px;
+    font-family: var(--ff-body); font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 16px #c9a84c25;
+    transition: opacity .2s, transform .2s; margin-top: 0.3rem;
+  }
+  .btn-reply:hover { opacity: .88; transform: translateY(-2px); }
+</style>
+
+<div class="tkd-root">
+
+  <div class="tkd-header">
+    <div class="tkd-header-left">
+      <div class="tkd-icon">🎫</div>
+      <div>
+        <div class="tkd-title">جزئیات تیکت</div>
+        <div class="tkd-subtitle">#{{ ticket.pk }}</div>
+      </div>
+    </div>
+    <a href="{% url 'ticket:ticket_create' %}" class="btn-new-ticket">＋ تیکت جدید</a>
+  </div>
+
+  <div class="ticket-info-card">
+    <div class="ticket-info-head">
+      <div class="ticket-subject">{{ ticket.subject }}</div>
+      <div class="ticket-badges">
+        <span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        <span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+      </div>
+      <div class="ticket-meta-row">
+        <span class="meta-item">👤 {{ ticket.name }}</span>
+        <span class="meta-item">📧 {{ ticket.email }}</span>
+        {% if ticket.mobile %}<span class="meta-item">📱 {{ ticket.mobile }}</span>{% endif %}
+        <span class="meta-item">📅 {{ ticket.created_at|date:"Y/m/d — H:i" }}</span>
+      </div>
+    </div>
+    <div class="ticket-message-body">{{ ticket.message }}</div>
+  </div>
+
+  <div class="replies-section">
+    <div class="replies-header">💬 پاسخ‌ها</div>
+    {% if replies %}
+    <div class="reply-list">
+      {% for reply in replies %}
+      <div class="reply-item">
+        <div class="reply-item-head">
+          <div class="reply-author">
+            <div class="reply-author-avatar">
+              {% if reply.user %}{{ reply.user.username|first|upper }}{% else %}م{% endif %}
+            </div>
+            {% if reply.user %}{{ reply.user.username }}{% else %}کاربر مهمان{% endif %}
+            {% if reply.parent %}
+              <span class="reply-to-tag">↩ پاسخ به {{ reply.parent.user.username|default:"کاربر مهمان" }}</span>
+            {% endif %}
+          </div>
+          <span class="reply-date">{{ reply.created_at|date:"Y/m/d — H:i" }}</span>
+        </div>
+        <div class="reply-body">{{ reply.message }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="replies-empty">💭 هنوز پاسخی ثبت نشده است.</div>
+    {% endif %}
+  </div>
+
+  <div class="reply-form-card">
+    <div class="reply-form-title">✏️ ارسال پاسخ</div>
+    <form method="post" action="{% url 'ticket:ticket_reply' pk=ticket.pk %}">
+      {% csrf_token %}
+      {{ reply_form.as_p }}
+      <button type="submit" class="btn-reply">📨 ارسال پاسخ</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

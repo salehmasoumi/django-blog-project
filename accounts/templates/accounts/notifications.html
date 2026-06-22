@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}نوتیفیکیشن‌ها{% endblock %}
+{% block content %}
+<style>
+  .nt-root { max-width: 680px; margin: 0 auto; padding: 2rem 0; }
+  .nt-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #1e2330;
+  }
+  .nt-icon {
+    width: 48px; height: 48px; background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #c9a84c25; flex-shrink: 0;
+  }
+  .nt-title { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 800; color: var(--ink); }
+  .nt-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+  .nt-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  .nt-item {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 14px; padding: 1rem 1.3rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color .2s;
+    position: relative; overflow: hidden;
+  }
+  .nt-item.unread { border-color: #c9a84c40; }
+  .nt-item.unread::before {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--gold), var(--rust));
+  }
+  .nt-item:hover { border-color: #2d3748; }
+
+  .nt-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px;
+  }
+  .nt-dot-unread { background: var(--gold); box-shadow: 0 0 6px #c9a84c80; }
+  .nt-dot-read { background: #2d3748; }
+
+  .nt-body { flex: 1; }
+  .nt-message {
+    font-size: 0.9rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 0.35rem;
+  }
+  .nt-item.unread .nt-message { color: #e2e8f0; font-weight: 600; }
+  .nt-date { font-size: 0.74rem; color: #475569; }
+
+  .nt-empty {
+    text-align: center; padding: 5rem 2rem;
+    background: #131720; border: 1px solid #1e2330; border-radius: 20px;
+  }
+  .nt-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+  .nt-empty-text { color: #475569; font-size: 0.9rem; }
+</style>
+
+<div class="nt-root">
+  <div class="nt-header">
+    <div class="nt-icon">🔔</div>
+    <div>
+      <div class="nt-title">نوتیفیکیشن‌ها</div>
+      <div class="nt-subtitle">آخرین اعلان‌های شما</div>
+    </div>
+  </div>
+
+  {% if notes %}
+  <div class="nt-list">
+    {% for n in notes %}
+    <div class="nt-item {% if not n.is_read %}unread{% endif %}">
+      <div class="nt-dot {% if not n.is_read %}nt-dot-unread{% else %}nt-dot-read{% endif %}"></div>
+      <div class="nt-body">
+        <div class="nt-message">{{ n.message }}</div>
+        <div class="nt-date">📅 {{ n.created_at|date:"Y/m/d H:i" }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nt-empty">
+    <div class="nt-empty-icon">🔔</div>
+    <p class="nt-empty-text">هیچ نوتیفیکیشنی ندارید.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

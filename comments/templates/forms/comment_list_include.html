@@ -1,0 +1,15 @@
+<ul class="comments-list">
+  {% for comment in comments %}
+  {% if comment.active %}
+  <li class="comment-item">
+    <div class="comment-header">
+      <strong class="comment-author">{{ comment.name }}</strong>
+      <span class="comment-date">{{ comment.create_date|date:"Y/m/d H:i" }}</span>
+    </div>
+    <p class="comment-body">{{ comment.body }}</p>
+  </li>
+  {% endif %}
+  {% empty %}
+  <li class="empty-note">هیچ دیدگاهی ثبت نشده است.</li>
+  {% endfor %}
+</ul>

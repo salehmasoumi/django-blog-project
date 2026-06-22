@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}پست‌های دسته {{ category.name }}{% endblock %}
+{% block content %}
+<style>
+  .cp-root { padding: 2rem 0; }
+  .cp-header {
+    margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #1e2330;
+  }
+  .cp-breadcrumb { font-size: 0.75rem; color: #475569; margin-bottom: 0.7rem; }
+  .cp-title-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+  .cp-icon {
+    width: 48px; height: 48px; background: linear-gradient(135deg, #4a6741, #8c9fa8);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #4a674125; flex-shrink: 0;
+  }
+  .cp-title { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .cp-desc { font-size: 0.86rem; color: var(--mist); line-height: 1.65; }
+
+  /* subcategories */
+  .cp-subs { margin-bottom: 1.8rem; }
+  .cp-subs-label {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #94a3b8; margin-bottom: 0.8rem;
+  }
+  .cp-subs-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .cp-sub-chip {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: #1e2330; color: #94a3b8; padding: 0.4rem 0.9rem;
+    border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid #2d3748; text-decoration: none; transition: all .2s;
+  }
+  .cp-sub-chip:hover { background: #4a674120; color: #a8c4a2; border-color: #4a674140; transform: translateY(-1px); }
+
+  /* posts feed */
+  .cp-feed { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+  .cp-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 16px; padding: 1.3rem 1.5rem;
+    transition: border-color .25s, transform .25s; position: relative; overflow: hidden;
+  }
+  .cp-card::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, #4a6741, #8c9fa8);
+    opacity: 0; transition: opacity .25s;
+  }
+  .cp-card:hover { border-color: #4a674140; transform: translateX(-3px); }
+  .cp-card:hover::after { opacity: 1; }
+
+  .cp-card-title {
+    font-family: var(--ff-display); font-size: 1.1rem; font-weight: 800;
+    color: var(--ink); text-decoration: none; display: block;
+    margin-bottom: 0.5rem; transition: color var(--transition);
+  }
+  .cp-card-title:hover { color: #a8c4a2; }
+  .cp-card-excerpt {
+    font-size: 0.86rem; color: var(--mist); line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0.8rem;
+  }
+  .cp-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 0.7rem; border-top: 1px solid #1e233060;
+  }
+  .cp-card-date { font-size: 0.74rem; color: #475569; }
+  .cp-card-link { font-size: 0.78rem; font-weight: 700; color: #a8c4a2; text-decoration: none; transition: opacity .2s; }
+  .cp-card-link:hover { opacity: .7; }
+
+  .cp-empty {
+    text-align: center; padding: 4rem 2rem;
+    background: #131720; border: 1px solid #1e2330; border-radius: 20px;
+    color: #475569; font-size: 0.9rem;
+  }
+  .cp-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+
+  /* pagination */
+  .cp-pagination { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+  .page-btn {
+    display: inline-flex; align-items: center;
+    background: #131720; color: #94a3b8; border: 1px solid #1e2330;
+    padding: 0.5rem 1.1rem; border-radius: 10px; font-size: 0.84rem; font-weight: 600;
+    text-decoration: none; transition: all .2s;
+  }
+  .page-btn:hover { background: #4a674120; color: #a8c4a2; border-color: #4a674140; }
+  .page-info {
+    font-size: 0.82rem; color: #475569; background: #0d0f14;
+    padding: 0.5rem 1rem; border-radius: 10px; border: 1px solid #1e2330;
+  }
+</style>
+
+<div class="cp-root">
+
+  <div class="cp-header">
+    <div class="cp-breadcrumb">📍 {{ category.get_full_path }}</div>
+    <div class="cp-title-row">
+      <div class="cp-icon">📂</div>
+      <div class="cp-title">{{ category.name }}</div>
+    </div>
+    {% if category.description %}
+      <p class="cp-desc">{{ category.description }}</p>
+    {% endif %}
+  </div>
+
+  {% if category.children.all %}
+  <div class="cp-subs">
+    <div class="cp-subs-label">زیردسته‌ها</div>
+    <div class="cp-subs-row">
+      {% for child in category.children.all %}
+        {% if child.is_active %}
+        <a href="{% url 'categories:category_detail' slug=child.slug %}" class="cp-sub-chip">📁 {{ child.name }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if posts %}
+  <div class="cp-feed">
+    {% for post in posts %}
+    <article class="cp-card">
+      <a href="{% url 'blog:post_detail' slug=post.slug %}" class="cp-card-title">{{ post.title }}</a>
+      {% if post.excerpt %}
+        <p class="cp-card-excerpt">{{ post.excerpt|truncatechars:160 }}</p>
+      {% endif %}
+      <div class="cp-card-footer">
+        <span class="cp-card-date">📅 {{ post.published_at|date:"Y/m/d" }}</span>
+        <a href="{% url 'blog:post_detail' slug=post.slug %}" class="cp-card-link">ادامه مطلب ←</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+  {% else %}
+  <div class="cp-empty">
+    <div class="cp-empty-icon">📂</div>
+    <p>هیچ پستی در این دسته وجود ندارد.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

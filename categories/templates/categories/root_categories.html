@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}دسته‌های اصلی{% endblock %}
+
+{% block content %}
+<h2>دسته‌های اصلی</h2>
+<ul>
+    {% for category in root_categories %}
+        <li><a href="{% url 'categories:category_detail' pk=category.pk %}">{{ category.name }}</a></li>
+    {% empty %}
+        <li>هیچ دسته اصلی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

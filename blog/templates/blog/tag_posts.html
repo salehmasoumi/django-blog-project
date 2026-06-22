@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}پست‌های برچسب {{ tag.name }}{% endblock %}
+
+{% block content %}
+
+<h2>پست‌های دارای برچسب: {{ tag.name }}</h2>
+
+<!-- توضیحات تگ -->
+{% if tag.description %}
+    <p style="color: #555; margin-bottom: 15px;">
+        {{ tag.description }}
+    </p>
+{% endif %}
+
+<!-- نمایش رنگ یا آیکون تگ (اگر وجود داشته باشد) -->
+{% if tag.color %}
+    <p>رنگ تگ: <span style="background: {{ tag.color }}; padding: 3px 10px; border-radius: 5px;">{{ tag.color }}</span></p>
+{% endif %}
+
+{% if tag.icon %}
+    <p><img src="{{ tag.icon.url }}" alt="{{ tag.name }}" style="height: 40px;"></p>
+{% endif %}
+
+<hr>
+
+<!-- لیست پست‌ها -->
+<h3>پست‌های مرتبط</h3>
+
+<ul>
+    {% for post in posts %}
+        <li style="margin-bottom: 10px;">
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+
+            <small style="color: gray;">
+                — {{ post.published_at|date:"Y/m/d" }}
+            </small>
+
+            {% if post.excerpt %}
+                <p style="margin: 5px 0; color: #555;">
+                    {{ post.excerpt|truncatechars:100 }}
+                </p>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>هیچ پستی با این برچسب وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<!-- درج قالب صفحه‌بندی -->
+{% include "includes/pagination.html" %}
+
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}جستجوی پست{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+  <h1>🔍 جستجوی پست‌ها</h1>
+  <form method="get" class="form-styled">
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">جستجو</button>
+  </form>
+</div>
+
+{% endblock %}

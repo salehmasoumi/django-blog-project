@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}دسته‌بندی‌ها{% endblock %}
+
+{% block content %}
+<style>
+  .cl-root { padding: 2rem 0; }
+
+  .cl-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid #1e2330;
+  }
+  .cl-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #4a6741, #8c9fa8);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #4a674125; flex-shrink: 0;
+  }
+  .cl-title { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .cl-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+  .cl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .cl-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 16px; padding: 1.5rem 1.4rem;
+    text-decoration: none;
+    display: flex; flex-direction: column; gap: 0.7rem;
+    transition: border-color .25s, transform .25s;
+    position: relative; overflow: hidden;
+  }
+  .cl-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #4a6741, #8c9fa8);
+    transform: scaleX(0); transform-origin: right;
+    transition: transform .3s;
+  }
+  .cl-card:hover { border-color: #4a674140; transform: translateY(-4px); }
+  .cl-card:hover::before { transform: scaleX(1); }
+
+  .cl-card-icon {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: #4a674120; border: 1px solid #4a674130;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .cl-card-name {
+    font-family: var(--ff-display); font-size: 1rem; font-weight: 700;
+    color: #e2e8f0; transition: color var(--transition);
+  }
+  .cl-card:hover .cl-card-name { color: #a8c4a2; }
+
+  .cl-card-count {
+    font-size: 0.75rem; color: #475569;
+    background: #0d0f14; padding: 0.2rem 0.6rem;
+    border-radius: 6px; align-self: flex-start;
+  }
+
+  .cl-empty {
+    text-align: center; padding: 5rem 2rem;
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; color: #475569; font-size: 0.9rem;
+  }
+  .cl-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+</style>
+
+<div class="cl-root">
+
+  <div class="cl-header">
+    <div class="cl-icon">📂</div>
+    <div>
+      <div class="cl-title">دسته‌بندی‌ها</div>
+      <div class="cl-subtitle">مرور محتوا بر اساس موضوع</div>
+    </div>
+  </div>
+
+  {% if categories %}
+  <div class="cl-grid">
+    {% for category in categories %}
+    <a href="{% url 'categories:category_detail' slug=category.slug %}" class="cl-card">
+      <div class="cl-card-icon">📁</div>
+      <div class="cl-card-name">{{ category.name }}</div>
+      <span class="cl-card-count">{{ category.post_set.count }} پست</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <div class="cl-empty-icon">📂</div>
+    <p>هیچ دسته‌ای وجود ندارد.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}پست‌های اخیر{% endblock %}
+
+{% block content %}
+<h2>پست‌های اخیر</h2>
+<ul>
+    {% for post in posts %}
+        <li><a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a></li>
+    {% empty %}
+        <li>هیچ پست جدیدی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

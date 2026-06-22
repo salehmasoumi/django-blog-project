@@ -1,0 +1,108 @@
+{% load static %}
+{# ════════════════════════════════════════════════════════════════
+   NAVBAR COMPONENT
+   Included by base.html via {% include "includes/navbar.html" %}
+   Active state: add  class="active"  to the matching <a> by
+   comparing  request.resolver_match.url_name  in the view context
+   or with a custom template tag.
+════════════════════════════════════════════════════════════════ #}
+
+<a href="#main-content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+
+<header class="site-header" role="banner">
+  <nav class="navbar navbar-expand-lg" id="main-nav" aria-label="Primary navigation">
+    <div class="container">
+
+      {# ── Logo / Brand ── #}
+      <a class="navbar-brand" href="{% url 'blog:index' %}" aria-label="Inkwell – home">
+        {# SVG inline logo — replace with {% static 'images/logo.svg' %} if preferred #}
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 20 Q14 6 20 20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">Inkwell</span>
+      </a>
+
+      {# ── Hamburger toggle ── #}
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarMenu"
+        aria-controls="navbarMenu"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="toggler-bar"></span>
+        <span class="toggler-bar"></span>
+        <span class="toggler-bar"></span>
+      </button>
+
+      {# ── Nav links ── #}
+      <div class="collapse navbar-collapse" id="navbarMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1" role="list">
+
+          <li class="nav-item" role="listitem">
+            {# ROUTE: blog:index → /weblog/ #}
+            <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+               href="{% url 'blog:index' %}"
+               {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>
+              Home
+            </a>
+          </li>
+
+          <li class="nav-item" role="listitem">
+            {# ROUTE: blog:post_list → /weblog/post_list #}
+            <a class="nav-link {% if request.resolver_match.url_name == 'post_list' %}active{% endif %}"
+               href="{% url 'blog:post_list' %}"
+               {% if request.resolver_match.url_name == 'post_list' %}aria-current="page"{% endif %}>
+              Articles
+            </a>
+          </li>
+
+          {# ── Optional: search form (hook up view when ready) ── #}
+          <li class="nav-item ms-lg-3" role="listitem">
+            <button class="btn btn-nav-search" id="nav-search-toggle" aria-label="Open search" aria-expanded="false">
+              <i class="bi bi-search" aria-hidden="true"></i>
+            </button>
+          </li>
+
+        </ul>
+      </div>
+      {# /navbar-collapse #}
+
+    </div>
+    {# /container #}
+  </nav>
+
+  {# ── Inline search bar (hidden by default, toggled via JS) ── #}
+  <div class="nav-search-bar" id="nav-search-bar" hidden aria-live="polite">
+    <div class="container">
+      {#
+        FUTURE: wire this to a search view.
+        Example: action="{% url 'blog:search' %}" method="get"
+      #}
+      <form class="search-form" role="search" aria-label="Site search">
+        <label for="nav-search-input" class="visually-hidden">Search articles</label>
+        <input
+          id="nav-search-input"
+          class="search-input"
+          type="search"
+          name="q"
+          placeholder="Search articles…"
+          autocomplete="off"
+        />
+        <button type="submit" class="search-submit" aria-label="Submit search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="search-close" id="nav-search-close" aria-label="Close search">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+</header>

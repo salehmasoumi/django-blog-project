@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}پروفایل — {{ user.username }}{% endblock %}
+
+{% block content %}
+<style>
+  .pf-root { max-width: 860px; margin: 0 auto; padding: 2rem 0; }
+
+  /* ── Profile Card ── */
+  .pf-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; overflow: hidden;
+    margin-bottom: 1.5rem; position: relative;
+  }
+  .pf-card-banner {
+    height: 100px;
+    background: linear-gradient(135deg, #1a1d26 0%, #c9a84c15 50%, #a63d2f10 100%);
+    position: relative;
+  }
+  .pf-card-banner::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 20px,
+      rgba(201,168,76,.03) 20px, rgba(201,168,76,.03) 40px
+    );
+  }
+
+  .pf-card-body { padding: 0 1.8rem 1.8rem; }
+
+  .pf-avatar-wrap {
+    margin-top: -36px; margin-bottom: 1rem;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .pf-avatar {
+    width: 72px; height: 72px; border-radius: 18px;
+    border: 3px solid #0d0f14;
+    background: linear-gradient(135deg, #c9a84c40, #a63d2f40);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--ff-display); font-size: 1.8rem; font-weight: 900;
+    color: var(--gold); overflow: hidden; flex-shrink: 0;
+  }
+  .pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .pf-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; padding-bottom: 4px; }
+  .pf-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: #1e2330; color: #94a3b8;
+    padding: 0.5rem 1rem; border-radius: 10px;
+    font-size: 0.8rem; font-weight: 600;
+    border: 1px solid #2d3748; text-decoration: none;
+    transition: all .2s;
+  }
+  .pf-btn:hover { background: #c9a84c20; color: var(--gold); border-color: #c9a84c40; }
+
+  .pf-name {
+    font-family: var(--ff-display); font-size: 1.4rem; font-weight: 800;
+    color: var(--ink); margin-bottom: 0.25rem;
+  }
+  .pf-username { font-size: 0.82rem; color: #64748b; margin-bottom: 0.8rem; }
+  .pf-bio { font-size: 0.88rem; color: var(--mist); line-height: 1.7; margin-bottom: 1.1rem; }
+
+  .pf-meta-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .pf-meta-chip {
+    font-size: 0.75rem; color: #64748b;
+    background: #0d0f14; padding: 0.25rem 0.65rem;
+    border-radius: 6px; display: flex; align-items: center; gap: 0.3rem;
+  }
+
+  /* ── Divider ── */
+  .pf-divider { height: 1px; background: #1e2330; margin: 1.5rem 0; }
+
+  /* ── Posts Section ── */
+  .pf-posts-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; overflow: hidden;
+  }
+  .pf-posts-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 1.6rem;
+    border-bottom: 1px solid #1e2330;
+    flex-wrap: wrap; gap: 0.8rem;
+  }
+  .pf-posts-title {
+    font-size: 0.82rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #94a3b8;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-new-post {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    color: #fff; padding: 0.45rem 1rem; border-radius: 8px;
+    font-size: 0.78rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 3px 12px #c9a84c25;
+    transition: opacity .2s, transform .2s;
+  }
+  .btn-new-post:hover { opacity: .88; transform: translateY(-1px); }
+
+  .pf-post-list { list-style: none; }
+  .pf-post-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.6rem;
+    border-bottom: 1px solid #1e233060;
+    transition: background .15s; gap: 1rem;
+  }
+  .pf-post-item:last-child { border-bottom: none; }
+  .pf-post-item:hover { background: #1e233050; }
+
+  .pf-post-title {
+    font-size: 0.9rem; font-weight: 600; color: #cbd5e1;
+    text-decoration: none; flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color .2s;
+  }
+  .pf-post-title:hover { color: var(--gold-lt); }
+
+  .pf-post-edit {
+    font-size: 0.75rem; color: #475569; text-decoration: none;
+    background: #1e2330; padding: 0.2rem 0.6rem; border-radius: 6px;
+    border: 1px solid #2d3748; flex-shrink: 0;
+    transition: all .2s;
+  }
+  .pf-post-edit:hover { background: #c9a84c20; color: var(--gold); border-color: #c9a84c40; }
+
+  .pf-posts-empty {
+    padding: 2.5rem; text-align: center;
+    color: #475569; font-size: 0.86rem;
+  }
+</style>
+
+<div class="pf-root">
+
+  <!-- Profile Card -->
+  <div class="pf-card">
+    <div class="pf-card-banner"></div>
+    <div class="pf-card-body">
+      <div class="pf-avatar-wrap">
+        <div class="pf-avatar">
+          {% if current_profile and current_profile.avatar %}
+            <img src="{{ current_profile.avatar.url }}" alt="{{ user.username }}">
+          {% else %}
+            {{ user.username|first|upper }}
+          {% endif %}
+        </div>
+        <div class="pf-actions">
+          <a href="{% url 'accounts:edit_profile' %}" class="pf-btn">✏️ ویرایش پروفایل</a>
+          <a href="{% url 'accounts:change_password' %}" class="pf-btn">🔒 تغییر رمز</a>
+        </div>
+      </div>
+
+      {% if current_profile and current_profile.first_name %}
+        <div class="pf-name">{{ current_profile.first_name }} {{ current_profile.last_name }}</div>
+      {% else %}
+        <div class="pf-name">{{ user.username }}</div>
+      {% endif %}
+      <div class="pf-username">@{{ user.username }}</div>
+
+      {% if current_profile and current_profile.bio %}
+        <p class="pf-bio">{{ current_profile.bio }}</p>
+      {% endif %}
+
+      <div class="pf-meta-row">
+        <span class="pf-meta-chip">📧 {{ user.email }}</span>
+        <span class="pf-meta-chip">📝 {{ user.posts.count }} پست</span>
+        <span class="pf-meta-chip">📅 عضو از {{ user.date_joined|date:"Y/m/d" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div class="pf-posts-card">
+    <div class="pf-posts-head">
+      <div class="pf-posts-title">📝 پست‌های من</div>
+      <a href="{% url 'blog:post_create' %}" class="btn-new-post">＋ پست جدید</a>
+    </div>
+
+    {% if user.posts.all %}
+    <ul class="pf-post-list">
+      {% for post in user.posts.all %}
+      <li class="pf-post-item">
+        <a href="{% url 'blog:post_detail' slug=post.slug %}" class="pf-post-title">{{ post.title }}</a>
+        <a href="{% url 'blog:post_edit' slug=post.slug %}" class="pf-post-edit">✏️ ویرایش</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="pf-posts-empty">
+      📭 هنوز هیچ پستی ایجاد نکرده‌اید.
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

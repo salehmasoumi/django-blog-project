@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}ویرایش پروفایل{% endblock %}
+{% block content %}
+<style>
+  .ep-root { max-width: 620px; margin: 0 auto; padding: 2rem 0; }
+  .ep-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #1e2330;
+  }
+  .ep-icon {
+    width: 48px; height: 48px; background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #c9a84c25; flex-shrink: 0;
+  }
+  .ep-title { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 800; color: var(--ink); }
+  .ep-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+  .ep-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; padding: 2rem 2.2rem;
+  }
+  .ep-card p { margin-bottom: 1.3rem; }
+  .ep-card label {
+    display: block; font-size: 0.78rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; margin-bottom: 0.4rem;
+  }
+  .ep-card input[type="text"],
+  .ep-card input[type="url"],
+  .ep-card input[type="email"],
+  .ep-card textarea,
+  .ep-card select {
+    width: 100%; background: #0d0f14; border: 1px solid #1e2330;
+    border-radius: 10px; padding: 0.7rem 1rem;
+    font-family: var(--ff-body); font-size: 0.9rem; color: #e2e8f0;
+    direction: rtl; outline: none; transition: border-color .2s, box-shadow .2s; appearance: none;
+  }
+  .ep-card input:focus,
+  .ep-card textarea:focus,
+  .ep-card select:focus { border-color: #c9a84c60; box-shadow: 0 0 0 3px #c9a84c15; }
+  .ep-card textarea { min-height: 100px; resize: vertical; line-height: 1.7; }
+  .ep-card input[type="file"] {
+    width: 100%; background: #0d0f14; border: 1px dashed #2d3748;
+    border-radius: 10px; padding: 0.7rem 1rem;
+    font-family: var(--ff-body); font-size: 0.84rem; color: #64748b; cursor: pointer;
+    transition: border-color .2s;
+  }
+  .ep-card input[type="file"]:hover { border-color: #c9a84c60; }
+  .ep-card .helptext { display: block; font-size: 0.74rem; color: #475569; margin-top: 0.3rem; }
+  .ep-card ul.errorlist { list-style: none; margin-top: 0.4rem; }
+  .ep-card ul.errorlist li {
+    font-size: 0.78rem; color: #f87171; background: #f4375015;
+    padding: 0.3rem 0.7rem; border-radius: 6px; border-right: 2px solid #f43750;
+  }
+  .ep-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    margin-top: 1rem; padding-top: 1.2rem; border-top: 1px solid #1e2330; flex-wrap: wrap;
+  }
+  .btn-save {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    color: #fff; padding: 0.72rem 2rem; border: none; border-radius: 50px;
+    font-family: var(--ff-body); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 20px #c9a84c30; transition: opacity .2s, transform .2s;
+  }
+  .btn-save:hover { opacity: .88; transform: translateY(-2px); }
+  .btn-cancel { font-size: 0.82rem; color: #64748b; text-decoration: none; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+  .btn-cancel:hover { color: var(--gold); border-color: var(--gold); }
+</style>
+
+<div class="ep-root">
+  <div class="ep-header">
+    <div class="ep-icon">✏️</div>
+    <div>
+      <div class="ep-title">ویرایش پروفایل</div>
+      <div class="ep-subtitle">اطلاعات عمومی حساب خود را ویرایش کنید</div>
+    </div>
+  </div>
+  <div class="ep-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="ep-actions">
+        <button type="submit" class="btn-save">💾 ذخیره تغییرات</button>
+        <a href="{% url 'accounts:profile' %}" class="btn-cancel">← انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

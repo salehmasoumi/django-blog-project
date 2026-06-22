@@ -1,0 +1,771 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}وبلاگ جنگو{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <style>
+    /* ─── TOKENS ─── */
+    :root {
+      --ink:       #0d0d0d;
+      --paper:     #f5f0e8;
+      --cream:     #ede8dc;
+      --gold:      #c9a84c;
+      --gold-lt:   #e2c97e;
+      --gold-glow: rgba(201,168,76,.22);
+      --rust:      #a63d2f;
+      --sage:      #4a6741;
+      --mist:      #8c9fa8;
+      --surface:   #ffffff;
+      --border:    rgba(13,13,13,.1);
+
+      --ff-display: 'Playfair Display', Georgia, serif;
+      --ff-body:    'Vazirmatn', 'Tahoma', sans-serif;
+
+      --r-sm: 4px;
+      --r-md: 10px;
+      --r-lg: 20px;
+
+      --shadow-card: 0 2px 16px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.05);
+      --shadow-pop:  0 12px 48px rgba(0,0,0,.14);
+      --shadow-gold: 0 0 40px rgba(201,168,76,.18);
+
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── RESET ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--ff-body);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ─── AMBIENT BACKGROUND ORBS ─── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 10% 20%, rgba(201,168,76,.06) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 350px at 85% 70%, rgba(166,61,47,.05) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 50% 100%, rgba(74,103,65,.04) 0%, transparent 60%);
+    }
+
+    /* ─── GRADIENT BAR ─── */
+    .header-accent {
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--rust), var(--sage), var(--gold-lt), var(--gold));
+      background-size: 300% 100%;
+      animation: shimmer 5s linear infinite;
+      position: relative;
+      z-index: 101;
+    }
+
+    .header-accent::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      filter: blur(6px);
+      opacity: .6;
+      animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 300% 0; }
+      100% { background-position: -300% 0; }
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245,240,232,.88);
+      backdrop-filter: blur(24px) saturate(1.6);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow var(--transition);
+    }
+
+    .site-header.scrolled {
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── LOGO ─── */
+    .site-logo {
+      font-family: var(--ff-display);
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .site-logo .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--ink);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    /* Glossy shine on logo */
+    .site-logo .logo-icon::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 80%;
+      height: 80%;
+      background: linear-gradient(135deg, rgba(255,255,255,.25) 0%, transparent 60%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .site-logo:hover .logo-icon {
+      transform: rotate(-4deg) scale(1.08);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .site-logo .logo-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--gold);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── NAV ─── */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-right: auto;
+      flex-wrap: wrap;
+    }
+
+    .main-nav a {
+      padding: 6px 13px;
+      border-radius: var(--r-sm);
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background var(--transition), color var(--transition);
+      position: relative;
+    }
+
+    .main-nav a:not(.nav-btn):hover {
+      background: var(--cream);
+      color: var(--rust);
+    }
+
+    .main-nav a:not(.nav-btn)::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 13px;
+      left: 13px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--transition);
+    }
+
+    .main-nav a:not(.nav-btn):hover::after { transform: scaleX(1); }
+
+    .nav-btn {
+      padding: 7px 18px !important;
+      border-radius: 50px !important;
+      font-size: .85rem !important;
+      font-weight: 600 !important;
+      background: var(--ink) !important;
+      color: var(--paper) !important;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition) !important;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shimmer on button hover */
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; right: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent);
+      transform: skewX(-15deg);
+      transition: right .5s ease;
+    }
+
+    .nav-btn:hover::before { right: 120%; }
+
+    .nav-btn:hover {
+      background: var(--rust) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(166,61,47,.35) !important;
+    }
+
+    .nav-btn::after { display: none !important; }
+
+    .nav-btn-outline {
+      background: transparent !important;
+      color: var(--ink) !important;
+      border: 1.5px solid rgba(13,13,13,.25) !important;
+    }
+
+    .nav-btn-outline:hover {
+      background: var(--ink) !important;
+      color: var(--paper) !important;
+      box-shadow: none !important;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 6px 11px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background var(--transition);
+      margin-right: auto;
+    }
+
+    .nav-toggle:hover { background: var(--cream); }
+
+    /* ─── HEADER BOTTOM ─── */
+    .header-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 0;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      overflow: hidden;
+      transition: box-shadow var(--transition), border-color var(--transition), background var(--transition);
+      max-width: 380px;
+      width: 100%;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow), 0 2px 12px rgba(201,168,76,.1);
+      background: var(--surface);
+    }
+
+    .search-form input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 18px;
+      font-family: var(--ff-body);
+      font-size: .875rem;
+      color: var(--ink);
+      direction: rtl;
+      outline: none;
+    }
+
+    .search-form input::placeholder { color: var(--mist); }
+
+    .search-form button {
+      background: none;
+      border: none;
+      padding: 9px 16px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--mist);
+      transition: color var(--transition), transform var(--transition);
+    }
+
+    .search-form button:hover {
+      color: var(--gold);
+      transform: scale(1.15);
+    }
+
+    /* ─── STAT CHIPS ─── */
+    .site-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 4px 14px;
+      font-size: .8rem;
+      color: var(--mist);
+      white-space: nowrap;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      cursor: default;
+    }
+
+    .stat-chip:hover {
+      background: var(--surface);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+
+    .stat-chip strong { color: var(--ink); font-weight: 700; }
+    .stat-chip .stat-icon { font-size: .85rem; }
+
+    /* ─── MESSAGES ─── */
+    .messages-wrap {
+      max-width: 1280px;
+      margin: 20px auto 0;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .message {
+      padding: 14px 20px;
+      border-radius: var(--r-md);
+      font-size: .9rem;
+      font-weight: 500;
+      border-right: 4px solid;
+      animation: slideIn .35s cubic-bezier(.4,0,.2,1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .message::before {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .message-success { background: #f0faf0; border-color: var(--sage);  color: #2d5016; }
+    .message-success::before { content: '✓'; }
+    .message-error   { background: #fdf0ee; border-color: var(--rust);  color: #6b1e14; }
+    .message-error::before { content: '✕'; }
+    .message-warning { background: #fffbf0; border-color: var(--gold);  color: #5c4a00; }
+    .message-warning::before { content: '⚠'; }
+    .message-info    { background: #f0f5ff; border-color: #4a7cc7;      color: #1a3a6b; }
+    .message-info::before { content: 'ℹ'; }
+
+    /* ─── MAIN ─── */
+    .site-main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 28px 60px;
+      animation: pageFade .45s cubic-bezier(.4,0,.2,1);
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── FOOTER ─── */
+    .site-footer {
+      background: var(--ink);
+      color: var(--paper);
+      margin-top: auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative footer glow */
+    .site-footer::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Subtle radial glow in footer */
+    .site-footer::after {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 120px;
+      background: radial-gradient(ellipse, rgba(201,168,76,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-brand { display: flex; flex-direction: column; gap: 6px; }
+
+    .footer-brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .footer-copy { font-size: .8rem; color: rgba(245,240,232,.35); }
+
+    .footer-divider { width: 1px; height: 44px; background: linear-gradient(to bottom, transparent, rgba(245,240,232,.15), transparent); }
+
+    .footer-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .footer-nav a {
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: .85rem;
+      color: rgba(245,240,232,.55);
+      border: 1px solid rgba(245,240,232,.1);
+      transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+
+    .footer-nav a:hover {
+      background: var(--gold);
+      color: var(--ink);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(201,168,76,.25);
+    }
+
+    /* ─── SCROLL TO TOP ─── */
+    .scroll-top {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      width: 42px;
+      height: 42px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+      opacity: 0;
+      transform: translateY(16px) scale(.85);
+      transition: opacity .3s ease, transform .3s ease, background var(--transition), box-shadow var(--transition);
+      z-index: 500;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .scroll-top:hover {
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 0 6px 24px var(--gold-glow);
+    }
+
+    /* ─── PAGE PROGRESS BAR ─── */
+    .page-progress {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--rust));
+      width: 0%;
+      z-index: 10000;
+      transition: width .1s linear;
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .site-header { position: relative; }
+
+      .header-top { flex-wrap: wrap; }
+
+      .main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0; left: 0;
+        background: rgba(245,240,232,.97);
+        backdrop-filter: blur(20px);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        box-shadow: var(--shadow-pop);
+        animation: menuSlide .2s ease;
+      }
+
+      @keyframes menuSlide {
+        from { opacity: 0; transform: translateY(-8px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .main-nav.open { display: flex; }
+      .nav-toggle { display: block; }
+
+      .header-bottom { flex-direction: column; align-items: stretch; }
+      .search-form { max-width: 100%; }
+      .site-stats { justify-content: center; }
+
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-divider { display: none; }
+      .footer-nav { justify-content: center; }
+      .site-main { padding: 24px 16px 40px; }
+
+      .scroll-top { bottom: 20px; left: 20px; }
+    }
+
+    /* ─── REDUCED MOTION ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page read progress -->
+<div class="page-progress" id="pageProgress"></div>
+
+<div class="header-accent"></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+
+    <div class="header-top">
+      <a href="{% url 'blog:index' %}" class="site-logo">
+        <span class="logo-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+          </svg>
+        </span>
+        وبلاگ جنگو
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{% url 'blog:index' %}">خانه</a>
+        <a href="{% url 'blog:post_list' %}">پست‌ها</a>
+        <a href="{% url 'categories:category_list' %}">دسته‌بندی‌ها</a>
+        <a href="{% url 'accounts:user_list' %}">کاربران</a>
+        <a href="{% url 'ticket:ticket_create' %}">تیکت</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}">پروفایل</a>
+          {% if user.is_staff %}
+            <a href="{% url 'blog:dashboard' %}">داشبورد</a>
+          {% endif %}
+          <a href="{% url 'accounts:logout' %}" class="nav-btn nav-btn-outline">خروج</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="nav-btn">ورود</a>
+          <a href="{% url 'accounts:register' %}" class="nav-btn nav-btn-outline">ثبت‌نام</a>
+        {% endif %}
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="منو" aria-expanded="false">☰</button>
+    </div>
+
+    <div class="header-bottom">
+      <form action="{% url 'blog:post_search' %}" method="get" class="search-form">
+        <input type="text" name="query" placeholder="جستجو در پست‌ها..." />
+        <button type="submit" aria-label="جستجو">🔍</button>
+      </form>
+
+      <div class="site-stats">
+        <span class="stat-chip">
+          <span class="stat-icon">📝</span>
+          پست‌ها: <strong>{{ total_posts }}</strong>
+        </span>
+        <span class="stat-chip">
+          <span class="stat-icon">💬</span>
+          دیدگاه‌ها: <strong>{{ total_comments }}</strong>
+        </span>
+        <span class="stat-chip">
+          <span class="stat-icon">👤</span>
+          کاربران: <strong>{{ total_users }}</strong>
+        </span>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+{% if messages %}
+<div class="messages-wrap">
+  {% for msg in messages %}
+  <div class="message message-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="site-main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-brand-name">وبلاگ جنگو</span>
+      <span class="footer-copy">© ۱۴۰۵ — تمامی حقوق محفوظ است</span>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <nav class="footer-nav">
+      <a href="{% url 'blog:index' %}">خانه</a>
+      <a href="{% url 'blog:post_list' %}">پست‌ها</a>
+      <a href="{% url 'categories:category_list' %}">دسته‌بندی‌ها</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- Scroll-to-top -->
+<button class="scroll-top" id="scrollTop" aria-label="بازگشت به بالا">↑</button>
+
+<script>
+  // ── Scroll-to-top & header shadow & progress bar ──
+  const scrollBtn  = document.getElementById('scrollTop');
+  const header     = document.getElementById('siteHeader');
+  const progress   = document.getElementById('pageProgress');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total    = document.documentElement.scrollHeight - window.innerHeight;
+
+    // Progress bar
+    if (total > 0) progress.style.width = (scrolled / total * 100) + '%';
+
+    // Header shadow
+    header.classList.toggle('scrolled', scrolled > 30);
+
+    // Scroll-to-top visibility
+    scrollBtn.classList.toggle('visible', scrolled > 300);
+  }, { passive: true });
+
+  scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ── Mobile nav toggle ──
+  const navToggle = document.getElementById('navToggle');
+  const mainNav   = document.getElementById('mainNav');
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = mainNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+    navToggle.textContent = isOpen ? '✕' : '☰';
+  });
+
+  // Close nav on outside click
+  document.addEventListener('click', (e) => {
+    if (!header.contains(e.target) && mainNav.classList.contains('open')) {
+      mainNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.textContent = '☰';
+    }
+  });
+
+  // ── Auto-dismiss messages after 5s ──
+  document.querySelectorAll('.message').forEach(msg => {
+    setTimeout(() => {
+      msg.style.transition = 'opacity .4s ease, transform .4s ease, max-height .4s ease, margin .4s ease, padding .4s ease';
+      msg.style.opacity = '0';
+      msg.style.transform = 'translateY(-6px)';
+      msg.style.maxHeight = '0';
+      msg.style.padding = '0';
+      msg.style.margin = '0';
+      setTimeout(() => msg.remove(), 450);
+    }, 5000);
+  });
+</script>
+
+</body>
+</html>

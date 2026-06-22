@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}دسته {{ category.name }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>📂 {{ category.name }}</h1>
+  {% if category.description %}
+  <p class="page-desc">{{ category.description }}</p>
+  {% endif %}
+</div>
+
+<ul class="post-list">
+  {% for post in category.posts.all %}
+  <li class="post-item">
+    <a href="{% url 'blog:post_detail' slug=post.slug %}" class="post-title">{{ post.title }}</a>
+  </li>
+  {% empty %}
+  <li class="empty-note">هیچ پستی در این دسته وجود ندارد.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

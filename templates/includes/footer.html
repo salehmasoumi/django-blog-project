@@ -1,0 +1,98 @@
+{% load static %}
+{# ════════════════════════════════════════════════════════════════
+   FOOTER COMPONENT
+════════════════════════════════════════════════════════════════ #}
+
+<footer class="site-footer" role="contentinfo">
+
+  <div class="footer-rule" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="row footer-grid gy-5 py-5">
+
+      {# ── Brand column ── #}
+      <div class="col-12 col-md-4 col-lg-3">
+        <a class="footer-brand" href="{% url 'blog:index' %}" aria-label="Home">
+          <span class="footer-brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 20 Q14 6 20 20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="14" cy="14" r="2" fill="currentColor"/>
+            </svg>
+          </span>
+          Inkwell
+        </a>
+        <p class="footer-tagline mt-3">
+          Stories for curious minds — essays, deep dives, and ideas worth sharing.
+        </p>
+        <div class="footer-social mt-4" aria-label="Social media links">
+          <a href="#" class="social-link" aria-label="Twitter / X" rel="noopener noreferrer" target="_blank">
+            <i class="bi bi-twitter-x" aria-hidden="true"></i>
+          </a>
+          <a href="#" class="social-link" aria-label="GitHub" rel="noopener noreferrer" target="_blank">
+            <i class="bi bi-github" aria-hidden="true"></i>
+          </a>
+          <a href="#" class="social-link" aria-label="RSS feed" rel="noopener noreferrer" target="_blank">
+            <i class="bi bi-rss-fill" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      {# ── Navigation column ── #}
+      <div class="col-6 col-md-4 col-lg-2 offset-lg-1">
+        <h3 class="footer-heading">Navigate</h3>
+        <ul class="footer-links" role="list">
+          <li><a href="{% url 'blog:index' %}">Home</a></li>
+          <li><a href="{% url 'blog:post_list' %}">All Articles</a></li>
+        </ul>
+      </div>
+
+      {# ── Topics column ── #}
+      <div class="col-6 col-md-4 col-lg-2">
+        <h3 class="footer-heading">Topics</h3>
+        <ul class="footer-links" role="list">
+          <li><a href="{% url 'blog:post_list' %}">Technology</a></li>
+          <li><a href="{% url 'blog:post_list' %}">Design</a></li>
+          <li><a href="{% url 'blog:post_list' %}">Culture</a></li>
+          <li><a href="{% url 'blog:post_list' %}">Science</a></li>
+        </ul>
+      </div>
+
+      {# ── Newsletter column — NO csrf_token, no action ── #}
+      <div class="col-12 col-lg-4">
+        <h3 class="footer-heading">Stay in the loop</h3>
+        <p class="footer-newsletter-desc">Get new articles in your inbox. No spam — ever.</p>
+        <form class="footer-newsletter-form" aria-label="Newsletter sign-up">
+          <label for="footer-email" class="visually-hidden">Email address</label>
+          <div class="newsletter-row">
+            <input
+              id="footer-email"
+              class="newsletter-input"
+              type="email"
+              name="email"
+              placeholder="your@email.com"
+              autocomplete="email"
+              required
+            />
+            <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+              Subscribe <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    {# ── Bottom bar ── #}
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        &copy; {% now "Y" %} Inkwell. All rights reserved.
+      </p>
+      <nav class="footer-legal-nav" aria-label="Legal navigation">
+        <span class="footer-legal-placeholder">Built with Django &amp; Bootstrap 5</span>
+      </nav>
+    </div>
+
+  </div>
+
+</footer>

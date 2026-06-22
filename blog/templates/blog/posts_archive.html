@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}آرشیو پست‌ها{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>📁 آرشیو پست‌ها {% if year %}— {{ year }}{% endif %}</h1>
+</div>
+
+<div class="posts-feed">
+  {% for post in posts %}
+  <article class="post-card">
+    <div class="post-card-body">
+      <h2 class="post-card-title">
+        <a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a>
+      </h2>
+      {% if post.excerpt %}
+      <p class="post-card-excerpt">{{ post.excerpt|truncatechars:160 }}</p>
+      {% endif %}
+      <div class="post-card-meta">
+        <span class="meta-views">👁 {{ post.views_count }} بازدید</span>
+        <span class="meta-date">📅 {{ post.published_at|date:"Y/m/d" }}</span>
+      </div>
+    </div>
+    <div class="post-card-footer">
+      <a href="{% url 'blog:post_detail' slug=post.slug %}" class="btn btn-sm">ادامه مطلب ←</a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state"><p>هیچ پستی در این بازه یافت نشد.</p></div>
+  {% endfor %}
+</div>
+
+{% endblock %}

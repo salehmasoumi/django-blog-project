@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}لیست کاربران{% endblock %}
+
+{% block content %}
+<style>
+  .ul-root { padding: 2rem 0; }
+
+  .ul-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid #1e2330;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .ul-header-left { display: flex; align-items: center; gap: 1rem; }
+  .ul-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #4a6741, #8c9fa8);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #4a674130; flex-shrink: 0;
+  }
+  .ul-title { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .ul-count {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: #4a674120; color: #a8c4a2;
+    border: 1px solid #4a674130;
+    padding: 0.25rem 0.8rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; margin-top: 4px;
+  }
+
+  .ul-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .ul-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 16px; padding: 1.4rem;
+    display: flex; align-items: center; gap: 1rem;
+    text-decoration: none;
+    transition: border-color .25s, transform .25s;
+    position: relative; overflow: hidden;
+  }
+  .ul-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #4a6741, #8c9fa8);
+    transform: scaleX(0); transform-origin: right;
+    transition: transform .3s;
+  }
+  .ul-card:hover { border-color: #4a674140; transform: translateY(-3px); }
+  .ul-card:hover::before { transform: scaleX(1); }
+
+  .ul-avatar {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--ff-display); font-size: 1.3rem; font-weight: 900;
+    color: var(--gold);
+    background: linear-gradient(135deg, #c9a84c20, #a63d2f20);
+    border: 1px solid #c9a84c20;
+    overflow: hidden;
+  }
+  .ul-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .ul-card-info { min-width: 0; }
+  .ul-username {
+    font-size: 0.95rem; font-weight: 700; color: #e2e8f0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color var(--transition);
+  }
+  .ul-card:hover .ul-username { color: var(--gold-lt); }
+  .ul-card-sub { font-size: 0.75rem; color: #475569; margin-top: 3px; }
+
+  .ul-arrow {
+    margin-right: auto; font-size: 1rem; color: #2d3748;
+    flex-shrink: 0; transition: color .2s, transform .2s;
+  }
+  .ul-card:hover .ul-arrow { color: var(--gold); transform: translateX(-3px); }
+
+  .ul-empty {
+    text-align: center; padding: 5rem 2rem;
+    background: #131720; border: 1px solid #1e2330; border-radius: 20px;
+    color: #475569; font-size: 0.9rem;
+  }
+  .ul-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .4; }
+</style>
+
+<div class="ul-root">
+
+  <div class="ul-header">
+    <div class="ul-header-left">
+      <div class="ul-icon">👥</div>
+      <div>
+        <div class="ul-title">کاربران</div>
+        <div class="ul-count">{{ users|length }} کاربر</div>
+      </div>
+    </div>
+  </div>
+
+  {% if users %}
+  <div class="ul-grid">
+    {% for u in users %}
+    <a href="{% url 'accounts:user_detail' username=u.username %}" class="ul-card">
+      <div class="ul-avatar">
+        {% if u.profile.avatar %}
+          <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}">
+        {% else %}
+          {{ u.username|first|upper }}
+        {% endif %}
+      </div>
+      <div class="ul-card-info">
+        <div class="ul-username">{{ u.username }}</div>
+        <div class="ul-card-sub">{{ u.posts.count }} پست</div>
+      </div>
+      <span class="ul-arrow">←</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ul-empty">
+    <div class="ul-empty-icon">👤</div>
+    <p>هیچ کاربری یافت نشد.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

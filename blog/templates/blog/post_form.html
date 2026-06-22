@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}ویرایش پست{% else %}نوشتن پست جدید{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+  .pf-root {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+
+  /* ── Header ── */
+  .pf-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid #1e2330;
+  }
+  .pf-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; box-shadow: 0 0 24px #c9a84c25; flex-shrink: 0;
+  }
+  .pf-title {
+    font-family: var(--ff-display); font-size: 1.5rem;
+    font-weight: 800; color: var(--ink);
+  }
+  .pf-subtitle { font-size: 0.8rem; color: #64748b; margin-top: 3px; }
+
+  /* ── Card ── */
+  .pf-card {
+    background: #131720; border: 1px solid #1e2330;
+    border-radius: 20px; padding: 2rem 2.2rem;
+  }
+
+  /* ── Error box ── */
+  .pf-errors {
+    background: #f4375015; border: 1px solid #f4375040;
+    border-radius: 12px; padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem; font-size: 0.85rem; color: #f87171;
+  }
+  .pf-errors strong { display: block; margin-bottom: 0.4rem; font-size: 0.8rem; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ── Field rows ── */
+  .pf-card p { margin-bottom: 1.3rem; }
+
+  .pf-card label {
+    display: block;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; color: #94a3b8; margin-bottom: 0.45rem;
+  }
+
+  .pf-card input[type="text"],
+  .pf-card input[type="url"],
+  .pf-card input[type="number"],
+  .pf-card select,
+  .pf-card textarea {
+    width: 100%;
+    background: #0d0f14; border: 1px solid #1e2330;
+    border-radius: 10px; padding: 0.7rem 1rem;
+    font-family: var(--ff-body); font-size: 0.9rem;
+    color: #e2e8f0; direction: rtl; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+  }
+  .pf-card input:focus,
+  .pf-card select:focus,
+  .pf-card textarea:focus {
+    border-color: #c9a84c60;
+    box-shadow: 0 0 0 3px #c9a84c15;
+  }
+  .pf-card textarea { min-height: 220px; resize: vertical; line-height: 1.75; }
+  .pf-card select option { background: #131720; }
+
+  /* file input */
+  .pf-card input[type="file"] {
+    width: 100%;
+    background: #0d0f14; border: 1px dashed #2d3748;
+    border-radius: 10px; padding: 0.8rem 1rem;
+    font-family: var(--ff-body); font-size: 0.84rem;
+    color: #64748b; cursor: pointer;
+    transition: border-color .2s;
+  }
+  .pf-card input[type="file"]:hover { border-color: #c9a84c60; }
+
+  /* checkbox */
+  .pf-card input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--gold);
+    margin-left: 0.5rem; cursor: pointer;
+  }
+
+  .pf-card .helptext {
+    display: block; font-size: 0.75rem;
+    color: #475569; margin-top: 0.3rem;
+  }
+  .pf-card ul.errorlist { list-style: none; margin-top: 0.4rem; }
+  .pf-card ul.errorlist li {
+    font-size: 0.78rem; color: #f87171;
+    background: #f4375015; padding: 0.3rem 0.7rem;
+    border-radius: 6px; border-right: 2px solid #f43750;
+    margin-top: 0.25rem;
+  }
+
+  /* ── Actions ── */
+  .pf-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    margin-top: 1rem; padding-top: 1.3rem;
+    border-top: 1px solid #1e2330;
+  }
+  .btn-publish {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #c9a84c, #a63d2f);
+    color: #fff; padding: 0.75rem 2.2rem;
+    border: none; border-radius: 50px;
+    font-family: var(--ff-body); font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 20px #c9a84c30;
+    transition: opacity .2s, transform .2s;
+  }
+  .btn-publish:hover { opacity: .88; transform: translateY(-2px); }
+
+  .btn-cancel {
+    font-size: 0.84rem; color: #64748b; text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .btn-cancel:hover { color: var(--gold); border-color: var(--gold); }
+</style>
+
+<div class="pf-root">
+
+  <div class="pf-header">
+    <div class="pf-icon">{% if form.instance.pk %}✏️{% else %}✍️{% endif %}</div>
+    <div>
+      <div class="pf-title">{% if form.instance.pk %}ویرایش پست{% else %}نوشتن پست جدید{% endif %}</div>
+      <div class="pf-subtitle">{% if form.instance.pk %}ویرایش و به‌روزرسانی محتوا{% else %}محتوای جدید بنویسید و منتشر کنید{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="pf-card">
+    {% if form.errors %}
+    <div class="pf-errors">
+      <strong>⚠️ لطفاً خطاهای زیر را برطرف کنید:</strong>
+      {{ form.errors }}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="pf-actions">
+        <button type="submit" class="btn-publish">
+          {% if form.instance.pk %}💾 ذخیره تغییرات{% else %}🚀 انتشار پست{% endif %}
+        </button>
+        <a href="{% url 'blog:post_list' %}" class="btn-cancel">← انصراف</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
